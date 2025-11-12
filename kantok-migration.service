@@ -1,0 +1,23 @@
+[Unit]
+Description=Kantok Migration Worker Service
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=kantok
+Group=kantok
+WorkingDirectory=/opt/kantok-migration-worker
+ExecStart=/opt/kantok-migration-worker/migrate server --mode all --config /opt/kantok-migration-worker/config/config.yaml
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kantok-migration
+
+Environment="PROD_DB_PASSWORD=your_prod_password"
+Environment="STAGING_DB_PASSWORD=your_staging_password"
+Environment="API_AUTH_KEY=your_api_key"
+
+[Install]
+WantedBy=multi-user.target

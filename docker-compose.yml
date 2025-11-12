@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  migration-worker:
+    build: .
+    container_name: kantok-migration-worker
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PROD_DB_PASSWORD=${PROD_DB_PASSWORD}
+      - STAGING_DB_PASSWORD=${STAGING_DB_PASSWORD}
+      - API_AUTH_KEY=${API_AUTH_KEY}
+    volumes:
+      - ./config/config.yaml:/root/config/config.yaml:ro
+      - ./logs:/root/logs
+    networks:
+      - migration-network
+    depends_on:
+      - postgres-staging
+
+  postgres-staging:
+    image: postgres:15-alpine
+    container_name: kantok-staging-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=kantoku_staging
+      - POSTGRES_USER=admin_user
+      - POSTGRES_PASSWORD=${STAGING_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - staging-data:/var/lib/postgresql/data
+    networks:
+      - migration-network
+
+networks:
+  migration-network:
+    driver: bridge
+
+volumes:
+  staging-data:

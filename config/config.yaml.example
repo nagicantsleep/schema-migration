@@ -1,0 +1,82 @@
+module kantok-migration-worker
+
+go 1.21
+
+require (
+	github.com/jackc/pgx/v5 v5.5.1
+	github.com/jaswdr/faker v1.19.1
+	github.com/gin-gonic/gin v1.9.1
+	github.com/robfig/cron/v3 v3.0.1
+	github.com/spf13/cobra v1.8.0
+	github.com/spf13/viper v1.18.2
+	go.uber.org/zap v1.26.0
+)
+database:
+  production:
+    host: localhost
+    port: 5432
+    database: kantoku_production
+    user: readonly_user
+    password: ${PROD_DB_PASSWORD}
+    max_connections: 10
+    ssl_mode: disable
+  
+  staging:
+    host: localhost
+    port: 5433
+    database: kantoku_staging
+    user: admin_user
+    password: ${STAGING_DB_PASSWORD}
+    max_connections: 20
+    ssl_mode: disable
+
+migration:
+  batch_size: 1000
+  concurrency: 5
+  mode: incremental
+  stop_on_error: false
+  exclude_tables: []
+
+masking:
+  rules:
+    - pattern: "*_name"
+      method: "Name"
+    - pattern: "*_code"
+      method: "UUID"
+    - table: "user"
+      column: "email"
+      method: "Email"
+    - table: "user"
+      column: "phone"
+      method: "Phone"
+    - table: "user"
+      column: "name"
+      method: "Name"
+    - table: "org"
+      column: "org_name"
+      method: "Company"
+    - table: "org"
+      column: "org_code"
+      method: "UUID"
+    - table: "org"
+      column: "legal_representative"
+      method: "Name"
+  deterministic: true
+  seed: "stable-seed-for-consistency"
+
+scheduler:
+  enabled: false
+  cron: "0 2 * * *"
+  mode: incremental
+
+api:
+  enabled: true
+  port: 8080
+  auth_key: ${API_AUTH_KEY}
+
+logging:
+  level: info
+  output: 
+    - console
+    - file
+  file_path: "./logs/migration.log"

@@ -1,0 +1,39 @@
+PROD_DB_PASSWORD=your_production_password
+STAGING_DB_PASSWORD=your_staging_password
+API_AUTH_KEY=your_api_key_here
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+migrate
+kantok-migration-worker
+
+# Test binary
+*.test
+
+# Output
+*.out
+
+# Go workspace
+go.work
+
+# Environment
+.env
+config/config.yaml
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
